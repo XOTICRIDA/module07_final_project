@@ -33,3 +33,48 @@ INSERT OR IGNORE INTO bookings (booking_id, member, class_id, status) VALUES
     ('K502', 'Jordan Patel', 'C12', 'booked'),
     ('K503', 'Maya Lin', 'C13', 'cancelled'),
     ('K504', 'Noah Brooks', 'C14', 'booked');
+
+    def find_request(db_file: str | Path, number: int) -> dict | None:
+    return query_one(
+        db_file,
+        "SELECT * FROM change_requests WHERE number = ?",
+        (number,),
+    )
+
+
+def waiting_requests(db_file: str | Path) -> list[dict]:
+    return query_all(
+        db_file,
+        "SELECT * FROM change_requests WHERE status = 'waiting' ORDER BY number",
+    )
+
+
+def approve_request(db_file: str | Path, number: int) -> bool:
+    req = find_request(db_file, number)
+    if req is None or req["status"] != "waiting":
+        return False
+
+    with _connect(db_file) as conn:
+        conn.execute(
+            "UPDATE bookings SET class_id = ? WHERE booking_id = ?",
+            (req["new_class_id"], req["booking_id"]),
+        )
+        conn.execute(
+            "UPDATE change_requests SET status = 'approved' WHERE number = ?",
+            (number,),
+        )
+        conn.commit()
+    return True
+
+
+def reject_request(db_file: str | Path, number: int) -> bool:
+    req = find_request(db_file, number)
+    if req is None or req["status"] != "waiting":
+        return False
+
+    updated = change(
+        db_file,
+        "UPDATE change_requests SET status = 'rejected' WHERE number = ?",
+        (number,),
+    )
+    return updated > 0
