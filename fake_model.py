@@ -1,6 +1,7 @@
 # fake_model.py
 # Author [River Sookralli]
 
+
 class FakeModel:
     """A model for tests. It plays back a list of decisions, one per call."""
 

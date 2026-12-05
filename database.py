@@ -124,3 +124,30 @@ def reject_request(db_file: str | Path, number: int) -> bool:
 
 def all_bookings(db_file: str | Path) -> list[dict]:
     return query_all(db_file, "SELECT * FROM bookings ORDER BY booking_id")
+
+
+def status_report(db_file):
+    """Return how many records in the main table have each status."""
+    sql = (
+        "SELECT status, COUNT(*) AS total "
+        "FROM <your_main_table> "
+        "GROUP BY status "
+        "ORDER BY status"
+    )
+    return query_all(db_file, sql)
+
+
+def restock(db_file, name, stock):
+    """Update a single stock/quantity field for one item by name."""
+    change(
+        db_file,
+        "UPDATE <your_table> SET <stock_column> = ? WHERE name = ?",
+        (stock, name),
+    )
+
+
+def product_names(db_file):
+    """Return sorted item names for the Staff tab dropdown."""
+    sql = "SELECT name FROM <your_table> ORDER BY name"
+    rows = query_all(db_file, sql)
+    return [row["name"] if isinstance(row, dict) else row[0] for row in rows]

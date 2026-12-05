@@ -1,12 +1,10 @@
 import database
-from tools import BaysideTools
 
 
 def make_tools(tmp_path):
     """Build tools over a fresh database with the sample rows."""
     db_file = tmp_path / "test.db"
     database.create_tables(db_file)
-    return BaysideTools(db_file)
 
 
 def customer(text):

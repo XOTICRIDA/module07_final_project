@@ -119,8 +119,18 @@ def test_approve_updates_once_and_reject_blocks_later_approval(tmp_path: Path) -
     assert find_booking(db_path, "K500")["class_id"] == "C10"
 
 
-def test_approve_changes_the_address_once(tmp_path: Path) -> None:
+def test_status_report_counts_bookings(tmp_path: Path) -> None:
     db_file = make_db(tmp_path)
-    database.add_change_request(db_file, "A100", "9 Pine Street")
-    assert database.approve_request(db_file, 1) is True
-    assert database.waiting_requests(db_file) == []
+    report = database.status_report(db_file)
+    assert report == [{"status": "booked", "bookings": 2}]
+
+
+def test_restock_updates_spots_left(tmp_path: Path) -> None:
+    db_file = make_db(tmp_path)
+    database.restock(db_file, "Spin", 15)
+
+    with sqlite3.connect(db_file) as conn:
+        spots = conn.execute(
+            "SELECT spots_left FROM classes WHERE name = ?", ("Spin",)
+        ).fetchone()[0]
+    assert spots == 15

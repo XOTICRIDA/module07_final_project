@@ -4,11 +4,18 @@
 import sys
 from pathlib import Path
 
+
+class StudioToolsAdapter:
+    def __init__(self, db_file):
+        self.db_file = db_file
+
+    # Delegate methods to tools.* functions as needed
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from agent import SupportChatbot  # type: ignore[import-not-found]
-
+import chatbot  # type: ignore[import-not-found]
 import database
 from fake_model import FakeModel
 from fallback_model import FallbackModel
@@ -27,7 +34,9 @@ def make_bot(tmp_path, model):
     """Build a chatbot over a fresh database with the sample rows."""
     db_file = tmp_path / "test.db"
     database.create_tables(db_file)
-    return SupportChatbot("Northline", "Be friendly.", NorthlineTools(db_file), model)
+    return chatbot.SupportChatbot(
+        "Northline", "Be friendly.", NorthlineTools(db_file), model
+    )
 
 
 def ask_for_tool(name, arguments):
@@ -73,7 +82,9 @@ def test_request_booking_move_files_waiting_request(tmp_path):
             {"text": "I have submitted your request to move K501 to C10."},
         ]
     )
-    bot = SupportChatbot("Northline", "Be friendly.", NorthlineTools(db_file), model)
+    bot = chatbot.SupportChatbot(
+        "Northline", "Be friendly.", NorthlineTools(db_file), model
+    )
 
     reply = bot.ask("Can you move booking K501 to class C10?")
     assert "C10" in reply
