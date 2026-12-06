@@ -151,3 +151,14 @@ def product_names(db_file):
     sql = "SELECT name FROM <your_table> ORDER BY name"
     rows = query_all(db_file, sql)
     return [row["name"] if isinstance(row, dict) else row[0] for row in rows]
+
+
+def reset_database(db_file):
+    """Delete all three tables, then build them again from schema.sql."""
+    conn = sqlite3.connect(db_file)
+    conn.execute("DROP TABLE IF EXISTS change_requests")
+    conn.execute("DROP TABLE IF EXISTS bookings")
+    conn.execute("DROP TABLE IF EXISTS classes")
+    conn.commit()
+    conn.close()
+    create_tables(db_file)
